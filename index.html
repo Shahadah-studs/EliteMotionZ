@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EliteMotionZ — Stop Motion Studio</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body>
+  <!-- Top Studio Header -->
+  <header class="topbar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#brandGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="24" y2="24">
+            <stop offset="0%" stop-color="#8b5cf6"/>
+            <stop offset="100%" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="4" width="20" height="16" rx="3"/>
+        <path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"/>
+        <polygon points="10 9.5 15 12 10 14.5" fill="url(#brandGrad)" stroke="none"/>
+      </svg>
+      <h1>EliteMotion<span>Z</span></h1>
+    </div>
+
+    <div class="project-bar">
+      <input type="text" id="projectTitleInput" value="Untitled Film" aria-label="Film Title" />
+      <span id="saveStatus" class="status-badge">Saved</span>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnProjects" class="btn btn-secondary" title="Open Saved Films">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>My Films</span>
+      </button>
+      <button id="btnNewProject" class="btn btn-secondary" title="Start New Film">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>New</span>
+      </button>
+      <button id="btnExport" class="btn btn-primary" title="Export Video (.webm)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <section class="stage-container">
+      <div class="viewport" id="viewport">
+        <video id="cameraFeed" autoplay playsinline muted></video>
+        <img id="onionSkinOverlay" alt="" />
+        <canvas id="playbackCanvas" class="hidden"></canvas>
+        
+        <div id="gridOverlay" class="grid-overlay hidden"></div>
+
+        <div id="cameraPrompt" class="camera-prompt">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <p>Enable your camera to start shooting frames, or import images below.</p>
+          <button id="btnStartCamera" class="btn btn-primary">Enable Camera</button>
+        </div>
+
+        <div class="stage-hud">
+          <span id="modeBadge" class="hud-pill live">● LIVE VIEW</span>
+          <span id="frameCounter" class="hud-pill">0 Frames</span>
+        </div>
+      </div>
+
+      <!-- Studio Control Dock -->
+      <div class="control-dock">
+        <div class="control-group">
+          <button id="btnPlayPause" class="btn btn-icon" title="Play / Pause Preview (Space)">
+            <svg id="iconPlay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <svg id="iconPause" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+            </svg>
+          </button>
+
+          <button id="btnLiveMode" class="btn btn-secondary active" title="Switch to Live Camera">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+            </svg>
+            <span>Live</span>
+          </button>
+        </div>
+
+        <!-- Shutter Button -->
+        <div class="shutter-wrapper">
+          <button id="btnCapture" class="shutter-btn" title="Capture Frame (Enter)">
+            <span class="shutter-inner"></span>
+          </button>
+        </div>
+
+        <!-- Studio Settings -->
+        <div class="control-group settings-group">
+          <label class="slider-control" title="Frames Per Second">
+            <span>FPS: <strong id="fpsValue">12</strong></span>
+            <input type="range" id="fpsSlider" min="1" max="30" value="12" />
+          </label>
+
+          <label class="slider-control" title="Onion Skin Ghost Opacity">
+            <span>Onion: <strong id="onionValue">35%</strong></span>
+            <input type="range" id="onionSlider" min="0" max="80" value="35" />
+          </label>
+
+          <button id="btnToggleGrid" class="btn btn-icon" title="Toggle Rule-of-Thirds Grid">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/>
+            </svg>
+          </button>
+
+          <label class="btn btn-icon" title="Import Image Frames">
+            <input type="file" id="imageUploader" accept="image/*" multiple hidden />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Filmstrip Timeline -->
+    <section class="timeline-section">
+      <div class="timeline-header">
+        <h2>Filmstrip Timeline <small>(Drag frames to reorder)</small></h2>
+        <div class="timeline-actions">
+          <button id="btnDuplicateFrame" class="btn btn-small" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Duplicate
+          </button>
+          <button id="btnDeleteFrame" class="btn btn-small btn-danger" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            Delete
+          </button>
+        </div>
+      </div>
+      <div id="timelineTrack" class="timeline-track">
+        <div class="empty-timeline">No frames captured yet. Hit the red shutter button to snap your first frame!</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Saved Films Modal -->
+  <div id="projectsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Saved Films (IndexedDB)</h2>
+        <button id="btnCloseModal" class="btn btn-icon" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="projectsList" class="projects-list"></div>
+    </div>
+  </div>
+
+  <canvas id="captureCanvas" hidden></canvas>
+
+  <script src="js/db.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
