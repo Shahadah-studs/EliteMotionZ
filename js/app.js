@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cameraFeed = document.getElementById("cameraFeed");
   const cameraPrompt = document.getElementById("cameraPrompt");
   const btnStartCamera = document.getElementById("btnStartCamera");
+  const cameraSelect = document.getElementById("cameraSelect");
   const onionSkinOverlay = document.getElementById("onionSkinOverlay");
   const captureCanvas = document.getElementById("captureCanvas");
   const gridOverlay = document.getElementById("gridOverlay");
@@ -65,12 +66,23 @@ document.addEventListener("DOMContentLoaded", async () => {
       await persistFilm();
       EliteTimeline.render(currentFilm, persistFilm);
     }
-    EliteCamera.start(cameraFeed, cameraPrompt);
+    await EliteCamera.start(cameraFeed, cameraPrompt, cameraSelect);
   }
 
   btnStartCamera.addEventListener("click", () => {
-    EliteCamera.start(cameraFeed, cameraPrompt);
+    EliteCamera.start(cameraFeed, cameraPrompt, cameraSelect, cameraSelect.value);
   });
+
+  cameraSelect.addEventListener("change", () => {
+    EliteTimeline.switchToLiveMode(currentFilm.frames);
+    EliteCamera.start(cameraFeed, cameraPrompt, cameraSelect, cameraSelect.value);
+  });
+
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+    navigator.mediaDevices.addEventListener("devicechange", () => {
+      EliteCamera.populateDevices(cameraSelect);
+    });
+  }
 
   async function captureFrame() {
     if (EliteTimeline.getIsPlaying()) {
