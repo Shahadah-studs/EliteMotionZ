@@ -1,14 +1,59 @@
 const EliteCamera = (() => {
   let stream = null;
+  let currentDeviceId = "";
 
-  async function start(videoEl, promptEl) {
+  function stopCurrentStream() {
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+      stream = null;
+    }
+  }
+
+  async function populateDevices(selectEl) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const videoInputs = devices.filter((d) => d.kind === "videoinput");
+
+    selectEl.innerHTML = "";
+    if (videoInputs.length === 0) {
+      selectEl.innerHTML = `<option value="">No Camera Found</option>`;
+      return;
+    }
+
+    videoInputs.forEach((device, idx) => {
+      const option = document.createElement("option");
+      option.value = device.deviceId;
+      option.textContent = device.label || `Camera ${idx + 1}`;
+      if (device.deviceId === currentDeviceId) {
+        option.selected = true;
+      }
+      selectEl.appendChild(option);
+    });
+  }
+
+  async function start(videoEl, promptEl, selectEl, deviceId = "") {
+    stopCurrentStream();
+
+    const constraints = {
+      video: deviceId
+        ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "environment" },
+      audio: false
+    };
+
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "environment" },
-        audio: false
-      });
+      stream = await navigator.mediaDevices.getUserMedia(constraints);
       videoEl.srcObject = stream;
       promptEl.classList.add("hidden");
+
+      const videoTracks = stream.getVideoTracks();
+      if (videoTracks.length > 0 && videoTracks[0].getSettings().deviceId) {
+        currentDeviceId = videoTracks[0].getSettings().deviceId;
+      }
+
+      if (selectEl) {
+        await populateDevices(selectEl);
+      }
       return true;
     } catch (err) {
       promptEl.classList.remove("hidden");
@@ -37,5 +82,5 @@ const EliteCamera = (() => {
     return canvasEl.toDataURL("image/jpeg", 0.85);
   }
 
-  return { start, snapFrame };
+  return { start, snapFrame, populateDevices };
 })();
