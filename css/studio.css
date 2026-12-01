@@ -110,13 +110,48 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .control-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.camera-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: var(--text-muted);
+}
+
+.camera-select-wrap:hover {
+  border-color: var(--accent);
+}
+
+#cameraSelect {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  max-width: 140px;
+  cursor: pointer;
+}
+
+#cameraSelect:focus {
+  outline: none;
+}
+
+#cameraSelect option {
+  background: var(--bg-panel);
+  color: var(--text-main);
 }
 
 .shutter-btn {
@@ -156,7 +191,7 @@
 }
 
 .slider-control input[type="range"] {
-  width: 90px;
+  width: 85px;
   accent-color: var(--accent);
 }
 
